@@ -1,14 +1,16 @@
 package com.example.survey.feature.login.data.repository
 
-import com.example.survey.feature.login.data.remote.dto.request.LoginRequestDto
-import com.example.survey.feature.login.data.remote.dto.response.LoginResponseDto
-import com.example.survey.feature.login.data.remote.service.UserService
-import com.example.survey.feature.login.domain.repository.LoginRepository
 
-class LoginRepositoryImpl( private val userServices: UserService) : LoginRepository {
-    override suspend fun login(request: LoginRequestDto): Result<LoginResponseDto> {
-        return runCatching {
-            userServices.login(request)
-        }
-    }
+import com.example.survey.feature.login.data.local.PreferencesDataSource
+import com.example.survey.feature.login.domain.model.User
+import com.example.survey.feature.login.domain.repository.LoginRepository
+import kotlinx.coroutines.flow.Flow
+
+class LoginRepositoryImpl(
+    private val preferencesDataSource: PreferencesDataSource
+): LoginRepository {
+    override suspend fun saveUser(user: User) = preferencesDataSource.saveUser(user)
+
+    override fun getUser(): Flow<User?> = preferencesDataSource.getUser()
+
 }

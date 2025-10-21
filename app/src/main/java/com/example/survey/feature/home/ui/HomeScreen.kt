@@ -1,80 +1,71 @@
+package com.example.survey.feature.home.ui
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
 
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.example.survey.navigation.BottomNavItem
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.survey.data.Category
+import com.example.survey.navigation.ProductRepositoryImpl
 
 @Composable
 fun HomeScreen(
-    onLogout: () -> Unit
+    modifier: Modifier = Modifier,
+    onCategoryClick: (Category) -> Unit,
+    onSettingClick: () -> Unit
 ) {
-    var selectedItem by remember { mutableStateOf(0) }
+    val viewModel: HomeViewModel = viewModel(){
+        HomeViewModel(ProductRepositoryImpl())
+    }
 
-    val items = listOf(
-        BottomNavItem.Home,
-        BottomNavItem.Bookings,
-        BottomNavItem.Profile
-    )
 
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                items.forEachIndexed { index, item ->
-                    NavigationBarItem(
-                        icon = { Icon(imageVector = item.icon, contentDescription = item.title) },
-                        label = { Text(item.title) },
-                        selected = selectedItem == index,
-                        onClick = { selectedItem = index }
-                    )
+
+    val uiState by  viewModel.uiState.collectAsStateWithLifecycle()
+
+
+    LazyColumn(modifier = modifier){
+        items(uiState.categories){ category ->
+            ListItem(
+                headlineContent = {
+                    Text(text = category.name)
+                },
+                trailingContent = {
+                    Image(imageVector = Icons.Default.PlayArrow, contentDescription = "Arrow")
+                },
+
+                modifier =Modifier.clickable {
+                    // add product list key to the backstack
+//                    backStack.add(ProductList(category))
+                    onCategoryClick(category)
                 }
-            }
+            )
+            HorizontalDivider()
         }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center
-        ) {
-            when (items[selectedItem]) {
-                BottomNavItem.Home -> {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            "Welcome to Natours Home!",
-                            style = MaterialTheme.typography.headlineMedium
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        // Example tour list placeholder
-                        Text("Here you can browse tours")
-                    }
+        item{
+            ListItem(
+                headlineContent = {
+                    Text(text = "Setting")
+                },
+                trailingContent = {
+                    Image(imageVector = Icons.Default.PlayArrow, contentDescription = "Arrow")
+                },
+                modifier = Modifier.clickable {
+                    onSettingClick()
                 }
-                BottomNavItem.Bookings -> {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            "Your Bookings",
-                            style = MaterialTheme.typography.headlineMedium
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text("You can see all your booked tours here")
-                    }
-                }
-                BottomNavItem.Profile -> {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            "Profile Screen",
-                            style = MaterialTheme.typography.headlineMedium
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = onLogout) {
-                            Text("Logout")
-                        }
-                    }
-                }
-            }
+
+            )
         }
+
+
     }
 }

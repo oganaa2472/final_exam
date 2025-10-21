@@ -20,10 +20,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -48,7 +46,10 @@ android {
 
 }
 dependencies {
+    implementation(libs.kotlinx.serialization.core)
+    implementation("androidx.lifecycle:lifecycle-viewmodel-navigation3:2.10.0-alpha04")
     implementation("androidx.navigation3:navigation3-runtime:1.0.0-alpha10")
+
     implementation("androidx.navigation3:navigation3-ui-android:1.0.0-alpha10")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.9.0")
     implementation("androidx.room:room-runtime:2.8.2")
